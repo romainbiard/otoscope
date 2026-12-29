@@ -1,0 +1,5 @@
+// Default values. To run on a device, override them in Signing.local.xcconfig, which git ignores:
+// cp Config/Signing.local.example.xcconfig Config/Signing.local.xcconfig
+APP_BUNDLE_IDENTIFIER = com.example.otoscope
+
+#include? "Signing.local.xcconfig"

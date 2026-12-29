@@ -1,0 +1,3 @@
+// Your team ID is listed on https://developer.apple.com/account, under Membership details.
+DEVELOPMENT_TEAM = XXXXXXXXXX
+APP_BUNDLE_IDENTIFIER = com.yourname.otoscope
