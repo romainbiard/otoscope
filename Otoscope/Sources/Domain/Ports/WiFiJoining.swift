@@ -6,8 +6,6 @@ enum WiFiJoinError: Error, Equatable {
 
 /// Joins the open Wi-Fi network broadcast by the camera.
 protocol WiFiJoining: Sendable {
-    /// Beginning of the network name, as shown to the user.
-    var networkPrefix: String { get }
-
-    func join() async throws(WiFiJoinError)
+    /// Joins a network whose name starts with `networkPrefix`.
+    func join(networkPrefix: String) async throws(WiFiJoinError)
 }

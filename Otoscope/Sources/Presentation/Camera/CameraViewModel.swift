@@ -34,9 +34,9 @@ final class CameraViewModel {
     private(set) var battery: BatteryStatus?
     private(set) var notice: Notice?
     private(set) var adjustments: ImageAdjustments
+    private(set) var settings: CameraSettings
 
     var framesPerSecond: Int { frameRate.framesPerSecond }
-    var networkPrefix: String { wifi.networkPrefix }
     var isRecording: Bool { recorder != nil }
     var canTakePhoto: Bool { frame != nil }
     /// A recording can always be stopped, even after losing the signal.
@@ -54,6 +54,7 @@ final class CameraViewModel {
     private let captures: any CaptureRepository
     private let photoLibrary: any PhotoLibraryExporting
     private let adjustmentsStore: any ImageAdjustmentsStoring
+    private let settingsStore: any CameraSettingsStoring
     private let makeRecorder: (CGSize) throws -> any VideoRecording
     private let delays: Delays
 
@@ -63,6 +64,7 @@ final class CameraViewModel {
         captures: any CaptureRepository,
         photoLibrary: any PhotoLibraryExporting,
         adjustmentsStore: any ImageAdjustmentsStoring,
+        settingsStore: any CameraSettingsStoring,
         makeRecorder: @escaping (CGSize) throws -> any VideoRecording,
         delays: Delays = Delays()
     ) {
@@ -71,9 +73,11 @@ final class CameraViewModel {
         self.captures = captures
         self.photoLibrary = photoLibrary
         self.adjustmentsStore = adjustmentsStore
+        self.settingsStore = settingsStore
         self.makeRecorder = makeRecorder
         self.delays = delays
         adjustments = adjustmentsStore.load()
+        settings = settingsStore.load()
         camera.onEvent = { [weak self] in self?.handle($0) }
     }
 }
@@ -100,14 +104,25 @@ extension CameraViewModel {
     func joinWiFi() async {
         guard wifiStatus != .joining else { return }
         wifiStatus = .joining
+        let networkPrefix = settings.networkPrefix
         do {
-            try await wifi.join()
+            try await wifi.join(networkPrefix: networkPrefix)
             wifiStatus = .idle
             try? await Task.sleep(for: delays.afterJoin)
             camera.start()
         } catch {
             wifiStatus = .failed(error)
+            // The user corrected the name in the meantime.
+            if networkPrefix != settings.networkPrefix { await joinWiFi() }
         }
+    }
+
+    /// Saves the settings, and tries them right away unless the camera is already connected.
+    func update(_ newSettings: CameraSettings) async {
+        guard newSettings != settings else { return }
+        settings = newSettings
+        settingsStore.save(newSettings)
+        if frame == nil { await joinWiFi() }
     }
 
     private func handle(_ event: CameraEvent) {

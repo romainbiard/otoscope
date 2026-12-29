@@ -8,6 +8,7 @@ struct CameraViewModelTests {
     private let wifi = FakeWiFiJoiner()
     private let captures = FakeCaptureRepository()
     private let store = FakeAdjustmentsStore()
+    private let settingsStore = FakeSettingsStore()
     private let recorder = FakeRecorder()
 
     private func makeViewModel(photosDenied: Bool = false) -> CameraViewModel {
@@ -17,6 +18,7 @@ struct CameraViewModelTests {
             captures: captures,
             photoLibrary: FakePhotoLibrary(isDenied: photosDenied),
             adjustmentsStore: store,
+            settingsStore: settingsStore,
             makeRecorder: { [recorder] _ in recorder },
             delays: .init(beforeAutoJoin: .zero, afterJoin: .zero, notice: .seconds(60))
         )
@@ -44,7 +46,7 @@ struct CameraViewModelTests {
     @Test func joinsWiFiThenRestartsWhenNoPictureArrives() async {
         let viewModel = makeViewModel()
         await viewModel.start()
-        #expect(wifi.joinCount == 1)
+        #expect(wifi.joinedPrefixes == ["Enjoy-"])
         #expect(camera.startCount == 2)
         #expect(viewModel.wifiStatus == .idle)
     }
@@ -53,7 +55,7 @@ struct CameraViewModelTests {
         let viewModel = makeViewModel()
         camera.goLive()
         await viewModel.start()
-        #expect(wifi.joinCount == 0)
+        #expect(wifi.joinedPrefixes.isEmpty)
     }
 
     @Test func reportsWiFiFailureUntilTheStreamIsLive() async {
@@ -74,6 +76,33 @@ struct CameraViewModelTests {
         #expect(camera.startCount == 1)
         viewModel.suspend()
         #expect(!camera.isRunning)
+    }
+
+    // MARK: Settings
+
+    @Test func savesSettingsAndJoinsTheNewNetwork() async throws {
+        let viewModel = makeViewModel()
+        let settings = try #require(CameraSettings(networkPrefix: "Camera-"))
+        await viewModel.update(settings)
+        #expect(settingsStore.saved == settings)
+        #expect(wifi.joinedPrefixes == ["Camera-"])
+    }
+
+    @Test func changingSettingsDoesNotInterruptTheStream() async throws {
+        let viewModel = makeViewModel()
+        camera.goLive()
+        await viewModel.update(try #require(CameraSettings(networkPrefix: "Camera-")))
+        #expect(wifi.joinedPrefixes.isEmpty)
+        #expect(viewModel.frame != nil)
+    }
+
+    @Test func retriesWithSettingsChangedWhileJoining() async throws {
+        let viewModel = makeViewModel()
+        let settings = try #require(CameraSettings(networkPrefix: "Camera-"))
+        wifi.error = .networkNotFound(code: 8)
+        wifi.onJoin = { await viewModel.update(settings) }
+        await viewModel.joinWiFi()
+        #expect(wifi.joinedPrefixes == ["Enjoy-", "Camera-"])
     }
 
     // MARK: Adjustments

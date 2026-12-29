@@ -26,18 +26,6 @@ struct CameraControls: View {
     }
 }
 
-private struct RoundIconButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .labelStyle(.iconOnly)
-            .font(.title3)
-            .foregroundStyle(.white)
-            .frame(width: 44, height: 44)
-            .background(.ultraThinMaterial, in: Circle())
-            .dimmed(isPressed: configuration.isPressed)
-    }
-}
-
 private struct ShutterButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         Circle()
@@ -63,18 +51,4 @@ private struct RecordButtonStyle: ButtonStyle {
         .accessibilityRepresentation { configuration.label }
         .dimmed(isPressed: configuration.isPressed)
     }
-}
-
-/// Custom button styles do not get the system's disabled and pressed appearances.
-private struct DimmedModifier: ViewModifier {
-    let isPressed: Bool
-    @Environment(\.isEnabled) private var isEnabled
-
-    func body(content: Content) -> some View {
-        content.opacity(!isEnabled ? 0.4 : isPressed ? 0.7 : 1)
-    }
-}
-
-private extension View {
-    func dimmed(isPressed: Bool) -> some View { modifier(DimmedModifier(isPressed: isPressed)) }
 }

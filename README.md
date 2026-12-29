@@ -6,7 +6,7 @@ An open source iOS app for Wi-Fi otoscopes that normally require the AIR-Look ap
 No account, no tracking, no Internet access: the app only talks to the camera.
 
 It is written in SwiftUI without any dependency, and was tested with the Xylla 1920P otoscope (6 LEDs, IP67).
-Other models that work with AIR-Look and broadcast an `Enjoy-…` network may work too.
+Other models that work with AIR-Look may work too. If their network is not named `Enjoy-…`, change it in the settings.
 
 > [!IMPORTANT]
 > This is not a medical device. Do not use it to diagnose or treat a condition: see a health professional.
@@ -18,6 +18,7 @@ Other models that work with AIR-Look and broadcast an `Enjoy-…` network may wo
 - Live video with connection state, frame rate and battery level
 - Photos and H.264 videos, saved to Photos and to the gallery of the app
 - Rotation and mirroring, both remembered, and pinch to zoom up to ×5
+- Settings to change the name of the Wi-Fi network, `Enjoy-…` by default
 - English and French
 
 ## Getting started
@@ -62,7 +63,7 @@ connects them. For simplicity, the domain uses `UIImage` as its picture type.
 
 | To… | Look at |
 |---|---|
-| Support another network name | `HotspotWiFiJoiner` |
+| Add a setting | `CameraSettings` and `SettingsScreen` |
 | Support another camera | Implement `Camera`, then choose it in `AppDependencies` |
 | Change the reconnection delays | `StreamMonitor` |
 | Add a language | `Localizable.xcstrings` and `InfoPlist.xcstrings` |

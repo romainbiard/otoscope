@@ -23,12 +23,13 @@ final class FakeCamera: Camera {
 }
 
 final class FakeWiFiJoiner: WiFiJoining, @unchecked Sendable {
-    let networkPrefix = "Test-"
     var error: WiFiJoinError?
-    private(set) var joinCount = 0
+    var onJoin: (@MainActor () async -> Void)?
+    private(set) var joinedPrefixes: [String] = []
 
-    func join() async throws(WiFiJoinError) {
-        joinCount += 1
+    func join(networkPrefix: String) async throws(WiFiJoinError) {
+        joinedPrefixes.append(networkPrefix)
+        await onJoin?()
         if let error { throw error }
     }
 }
@@ -62,6 +63,13 @@ final class FakeAdjustmentsStore: ImageAdjustmentsStoring {
 
     func load() -> ImageAdjustments { saved }
     func save(_ adjustments: ImageAdjustments) { saved = adjustments }
+}
+
+final class FakeSettingsStore: CameraSettingsStoring {
+    var saved = CameraSettings()
+
+    func load() -> CameraSettings { saved }
+    func save(_ settings: CameraSettings) { saved = settings }
 }
 
 @MainActor

@@ -1,6 +1,26 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Beginning of the name" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Début du nom"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
+          }
+        }
+      }
+    },
     "Connect to %@…" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -78,17 +98,6 @@
         }
       }
     },
-    "Live · %lld fps" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En direct · %lld i/s"
-          }
-        }
-      }
-    },
     "Live picture" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -96,6 +105,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Image en direct"
+          }
+        }
+      }
+    },
+    "Live · %lld fps" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En direct · %lld i/s"
           }
         }
       }
@@ -198,6 +218,16 @@
         }
       }
     },
+    "Restore default" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rétablir la valeur par défaut"
+          }
+        }
+      }
+    },
     "Rotate" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -209,6 +239,16 @@
         }
       }
     },
+    "Save" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer"
+          }
+        }
+      }
+    },
     "Saved in the gallery (no access to Photos)" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -216,6 +256,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistrée dans la galerie (accès Photos refusé)"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages"
           }
         }
       }
@@ -264,6 +314,16 @@
         }
       }
     },
+    "The app joins a network whose name starts with this text, from 3 to 32 characters long." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'app rejoint un réseau dont le nom commence par ce texte, de 3 à 32 caractères."
+          }
+        }
+      }
+    },
     "Turn on the otoscope:\nthe app joins its Wi-Fi by itself." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -304,6 +364,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connexion Wi-Fi refusée.\nL'app en a besoin pour joindre l'otoscope."
+          }
+        }
+      }
+    },
+    "Wi-Fi network" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réseau Wi-Fi"
           }
         }
       }

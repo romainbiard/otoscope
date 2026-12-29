@@ -6,6 +6,7 @@ struct CameraScreen: View {
 
     @Environment(\.scenePhase) private var scenePhase
     @State private var isGalleryPresented = false
+    @State private var areSettingsPresented = false
     @State private var isFlashing = false
 
     var body: some View {
@@ -15,7 +16,7 @@ struct CameraScreen: View {
             Color.white.opacity(isFlashing ? 0.8 : 0).ignoresSafeArea().allowsHitTesting(false)
 
             VStack {
-                StatusBar(viewModel: viewModel).padding()
+                StatusBar(viewModel: viewModel, showSettings: { areSettingsPresented = true }).padding()
                 Spacer()
                 if let notice = viewModel.notice {
                     Text(notice.message).font(.footnote).pill()
@@ -25,6 +26,9 @@ struct CameraScreen: View {
             }
         }
         .sheet(isPresented: $isGalleryPresented) { GalleryScreen(repository: captures) }
+        .sheet(isPresented: $areSettingsPresented) {
+            SettingsScreen(settings: viewModel.settings) { settings in Task { await viewModel.update(settings) } }
+        }
         .task { await viewModel.start() }
         .onChange(of: scenePhase) { _, phase in
             switch phase {

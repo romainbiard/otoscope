@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Stream state, recording indicator and battery level.
+/// Stream state, recording indicator, battery level and access to the settings.
 struct StatusBar: View {
     let viewModel: CameraViewModel
+    let showSettings: () -> Void
 
     var body: some View {
         HStack {
@@ -12,6 +13,7 @@ struct StatusBar: View {
                 Label("REC", systemImage: "circle.fill").font(.caption.bold()).foregroundStyle(.red)
             }
             if let battery = viewModel.battery { BatteryBadge(battery: battery) }
+            Button("Settings", systemImage: "gearshape", action: showSettings).buttonStyle(RoundIconButtonStyle())
         }
     }
 
