@@ -34,7 +34,7 @@ final class CameraViewModel {
     private(set) var battery: BatteryStatus?
     private(set) var notice: Notice?
     private(set) var adjustments: ImageAdjustments
-    private(set) var settings: CameraSettings
+    private(set) var settings: AppSettings
 
     var framesPerSecond: Int { frameRate.framesPerSecond }
     var isRecording: Bool { recorder != nil }
@@ -54,7 +54,7 @@ final class CameraViewModel {
     private let captures: any CaptureRepository
     private let photoLibrary: any PhotoLibraryExporting
     private let adjustmentsStore: any ImageAdjustmentsStoring
-    private let settingsStore: any CameraSettingsStoring
+    private let settingsStore: any AppSettingsStoring
     private let makeRecorder: (CGSize) throws -> any VideoRecording
     private let delays: Delays
 
@@ -64,7 +64,7 @@ final class CameraViewModel {
         captures: any CaptureRepository,
         photoLibrary: any PhotoLibraryExporting,
         adjustmentsStore: any ImageAdjustmentsStoring,
-        settingsStore: any CameraSettingsStoring,
+        settingsStore: any AppSettingsStoring,
         makeRecorder: @escaping (CGSize) throws -> any VideoRecording,
         delays: Delays = Delays()
     ) {
@@ -117,12 +117,12 @@ extension CameraViewModel {
         }
     }
 
-    /// Saves the settings, and tries them right away unless the camera is already connected.
-    func update(_ newSettings: CameraSettings) async {
-        guard newSettings != settings else { return }
+    /// Saves the settings, and tries a new network right away unless the camera is already connected.
+    func update(_ newSettings: AppSettings) async {
+        let isNewNetwork = newSettings.networkPrefix != settings.networkPrefix
         settings = newSettings
         settingsStore.save(newSettings)
-        if frame == nil { await joinWiFi() }
+        if isNewNetwork, frame == nil { await joinWiFi() }
     }
 
     private func handle(_ event: CameraEvent) {
@@ -207,6 +207,7 @@ extension CameraViewModel {
     }
 
     private func export(notice: Notice, operation: () async throws -> Void) async {
+        guard settings.copiesToPhotos else { return show(notice) }
         do {
             try await operation()
             show(notice)

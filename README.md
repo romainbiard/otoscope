@@ -16,7 +16,8 @@ Other models that work with AIR-Look may work too. If their network is not named
 
 - Joins the camera's Wi-Fi network by itself, and reconnects when the signal comes back
 - Live video with connection state, frame rate and battery level
-- Photos and H.264 videos, saved to Photos and to the gallery of the app
+- Photos and H.264 videos, saved to the gallery of the app and, unless you turn it off, to Photos
+- Screen kept on while the video is live
 - Rotation and mirroring, both remembered, and pinch to zoom up to ×5
 - Settings to change the name of the Wi-Fi network, `Enjoy-…` by default
 - English and French
@@ -63,7 +64,7 @@ connects them. For simplicity, the domain uses `UIImage` as its picture type.
 
 | To… | Look at |
 |---|---|
-| Add a setting | `CameraSettings` and `SettingsScreen` |
+| Add a setting | `AppSettings` and `SettingsScreen` |
 | Support another camera | Implement `Camera`, then choose it in `AppDependencies` |
 | Change the reconnection delays | `StreamMonitor` |
 | Add a language | `Localizable.xcstrings` and `InfoPlist.xcstrings` |

@@ -43,6 +43,16 @@
         }
       }
     },
+    "Copy to Photos" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier dans Photos"
+          }
+        }
+      }
+    },
     "Could not save" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -353,6 +363,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vidéo enregistrée"
+          }
+        }
+      }
+    },
+    "When off, photos and videos stay in the gallery of the app. Deleting the app deletes them." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si désactivé, les photos et vidéos restent dans la galerie de l'app. Supprimer l'app les efface."
           }
         }
       }

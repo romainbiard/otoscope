@@ -1,17 +1,17 @@
 import Testing
 @testable import Otoscope
 
-struct CameraSettingsTests {
+struct AppSettingsTests {
     @Test func looksForEnjoyNetworksByDefault() {
-        #expect(CameraSettings().networkPrefix == "Enjoy-")
+        #expect(AppSettings().networkPrefix == "Enjoy-")
     }
 
     @Test func trimsSpaces() {
-        #expect(CameraSettings(networkPrefix: " Camera- \n")?.networkPrefix == "Camera-")
+        #expect(AppSettings(networkPrefix: " Camera- \n")?.networkPrefix == "Camera-")
     }
 
     @Test(arguments: ["", "  ", "ab", "ab ", String(repeating: "x", count: 33), String(repeating: "é", count: 17)])
     func rejectsPrefixesThatIOSCannotUse(prefix: String) {
-        #expect(CameraSettings(networkPrefix: prefix) == nil)
+        #expect(AppSettings(networkPrefix: prefix) == nil)
     }
 }

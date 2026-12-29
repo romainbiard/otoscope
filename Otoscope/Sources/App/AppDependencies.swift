@@ -14,7 +14,7 @@ final class AppDependencies {
             captures: captures,
             photoLibrary: PhotoLibraryExporter(),
             adjustmentsStore: ImageAdjustmentsStore(),
-            settingsStore: CameraSettingsStore(),
+            settingsStore: AppSettingsStore(),
             makeRecorder: { try VideoRecorder(size: $0) }
         )
     }

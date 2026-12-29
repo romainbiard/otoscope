@@ -30,6 +30,10 @@ struct CameraScreen: View {
             SettingsScreen(settings: viewModel.settings) { settings in Task { await viewModel.update(settings) } }
         }
         .task { await viewModel.start() }
+        // Keeps the screen on during an examination.
+        .onChange(of: viewModel.streamState, initial: true) { _, state in
+            UIApplication.shared.isIdleTimerDisabled = state == .live
+        }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active: viewModel.resume()

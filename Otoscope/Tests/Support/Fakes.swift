@@ -65,11 +65,11 @@ final class FakeAdjustmentsStore: ImageAdjustmentsStoring {
     func save(_ adjustments: ImageAdjustments) { saved = adjustments }
 }
 
-final class FakeSettingsStore: CameraSettingsStoring {
-    var saved = CameraSettings()
+final class FakeSettingsStore: AppSettingsStoring {
+    var saved = AppSettings()
 
-    func load() -> CameraSettings { saved }
-    func save(_ settings: CameraSettings) { saved = settings }
+    func load() -> AppSettings { saved }
+    func save(_ settings: AppSettings) { saved = settings }
 }
 
 @MainActor

@@ -82,7 +82,7 @@ struct CameraViewModelTests {
 
     @Test func savesSettingsAndJoinsTheNewNetwork() async throws {
         let viewModel = makeViewModel()
-        let settings = try #require(CameraSettings(networkPrefix: "Camera-"))
+        let settings = try #require(AppSettings(networkPrefix: "Camera-"))
         await viewModel.update(settings)
         #expect(settingsStore.saved == settings)
         #expect(wifi.joinedPrefixes == ["Camera-"])
@@ -91,18 +91,25 @@ struct CameraViewModelTests {
     @Test func changingSettingsDoesNotInterruptTheStream() async throws {
         let viewModel = makeViewModel()
         camera.goLive()
-        await viewModel.update(try #require(CameraSettings(networkPrefix: "Camera-")))
+        await viewModel.update(try #require(AppSettings(networkPrefix: "Camera-")))
         #expect(wifi.joinedPrefixes.isEmpty)
         #expect(viewModel.frame != nil)
     }
 
     @Test func retriesWithSettingsChangedWhileJoining() async throws {
         let viewModel = makeViewModel()
-        let settings = try #require(CameraSettings(networkPrefix: "Camera-"))
+        let settings = try #require(AppSettings(networkPrefix: "Camera-"))
         wifi.error = .networkNotFound(code: 8)
         wifi.onJoin = { await viewModel.update(settings) }
         await viewModel.joinWiFi()
         #expect(wifi.joinedPrefixes == ["Enjoy-", "Camera-"])
+    }
+
+    @Test func changingOtherSettingsDoesNotJoinWiFi() async throws {
+        let viewModel = makeViewModel()
+        await viewModel.update(try #require(AppSettings(networkPrefix: "Enjoy-", copiesToPhotos: false)))
+        #expect(!settingsStore.saved.copiesToPhotos)
+        #expect(wifi.joinedPrefixes.isEmpty)
     }
 
     // MARK: Adjustments
@@ -135,6 +142,16 @@ struct CameraViewModelTests {
         await viewModel.takePhoto()
         #expect(captures.captures.count == 1)
         #expect(viewModel.notice == .savedToGalleryOnly)
+    }
+
+    @Test func doesNotCopyToPhotosWhenTurnedOff() async throws {
+        settingsStore.saved = try #require(AppSettings(networkPrefix: "Enjoy-", copiesToPhotos: false))
+        // This photo library refuses everything: using it would change the notice.
+        let viewModel = makeViewModel(photosDenied: true)
+        camera.goLive()
+        await viewModel.takePhoto()
+        #expect(captures.captures.count == 1)
+        #expect(viewModel.notice == .photoSaved)
     }
 
     @Test func reportsWhenAPhotoCannotBeSaved() async {
