@@ -15,10 +15,14 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # The latest stable version on the runner, which defaults to an older one.
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+
 jobs:
   test:
     name: Build and test
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     defaults:
       run:
@@ -38,7 +42,7 @@ jobs:
           xcodebuild test \
             -project Otoscope.xcodeproj \
             -scheme Otoscope \
-            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
             -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" \
             | xcbeautify --renderer github-actions
 
@@ -79,7 +83,7 @@ jobs:
     name: Send to TestFlight
     needs: should-release
     if: needs.should-release.outputs.answer == 'true'
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     # Holds the secrets, and only accepts the main branch.
     environment: testflight
