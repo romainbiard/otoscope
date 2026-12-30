@@ -2,6 +2,8 @@
 
 # Otoscope
 
+[![CI](https://github.com/romainbiard/otoscope/actions/workflows/ci.yml/badge.svg)](https://github.com/romainbiard/otoscope/actions/workflows/ci.yml)
+
 An open source iOS app for Wi-Fi otoscopes that normally require the AIR-Look app.
 No account, no tracking, no Internet access: the app only talks to the camera.
 
@@ -76,7 +78,8 @@ The camera's protocol is described in [PROTOCOL.md](PROTOCOL.md).
 Issues and pull requests are welcome, especially about other models and the unknown parts of the protocol.
 Remove MAC addresses from what you share.
 
-Run the tests before opening a pull request. The network code is tested against a simulated camera:
+GitHub Actions runs the tests on every pull request. They include the network code, against a simulated camera.
+To run them yourself, from the `Otoscope` folder:
 
 ```bash
 xcodebuild test -project Otoscope.xcodeproj -scheme Otoscope -destination 'platform=iOS Simulator,name=iPhone 17'
