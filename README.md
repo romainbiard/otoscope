@@ -85,6 +85,10 @@ To run them yourself, from the `Otoscope` folder:
 xcodebuild test -project Otoscope.xcodeproj -scheme Otoscope -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
+## Releasing
+
+Every pull request merged into `main` goes to TestFlight once the tests pass. See [RELEASING.md](RELEASING.md).
+
 ## License
 
 [MIT](LICENSE)
