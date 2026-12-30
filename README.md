@@ -2,7 +2,7 @@
 
 # Otoscope
 
-[![CI](https://github.com/romainbiard/otoscope/actions/workflows/ci.yml/badge.svg)](https://github.com/romainbiard/otoscope/actions/workflows/ci.yml)
+[![CI](https://github.com/romainbiard/otoscope/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/romainbiard/otoscope/actions/workflows/ci.yml)
 
 An open source iOS app for Wi-Fi otoscopes that normally require the AIR-Look app.
 No account, no tracking, no Internet access: the app only talks to the camera.
@@ -87,7 +87,7 @@ xcodebuild test -project Otoscope.xcodeproj -scheme Otoscope -destination 'platf
 
 ## Releasing
 
-Every pull request merged into `main` goes to TestFlight once the tests pass. See [RELEASING.md](RELEASING.md).
+Every pull request merged into `main` goes to TestFlight. See [RELEASING.md](RELEASING.md).
 
 ## License
 

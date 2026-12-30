@@ -1,8 +1,9 @@
 # Releasing to TestFlight
 
-When a pull request is merged into `main`, the [CI workflow](.github/workflows/ci.yml) runs the tests, then builds,
-signs and uploads the app. Commits pushed directly to `main` are only tested. To send `main` without a pull request,
-use *Run workflow* on the Actions page, or `gh workflow run ci.yml`.
+The [CI workflow](.github/workflows/ci.yml) tests every pull request. When one is merged into `main`, the
+[TestFlight workflow](.github/workflows/testflight.yml) builds, signs and uploads the app, without running the tests
+again. Commits pushed directly to `main` are neither tested nor sent. To send `main` on demand, use *Run workflow* on
+the Actions page, or `gh workflow run testflight.yml`.
 
 The build number comes from the number of the workflow run. The version is `MARKETING_VERSION` in
 [project.yml](Otoscope/project.yml): increase it once a version is on the App Store.
