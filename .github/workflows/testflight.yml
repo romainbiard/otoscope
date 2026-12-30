@@ -1,0 +1,115 @@
+name: TestFlight
+
+# Merging a pull request pushes to main. The pull_request event would not get the secrets for contributions from forks.
+on:
+  push:
+    branches: [main]
+  # Sends main on demand.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never interrupts an upload.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+env:
+  # The latest stable version on the runner, which defaults to an older one.
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+
+jobs:
+  should-release:
+    name: Look for a merged pull request
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+      contents: read
+    outputs:
+      answer: ${{ steps.check.outputs.answer }}
+    steps:
+      # Commits pushed directly to main are not released.
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          answer=false
+          [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && answer=true
+          # GitHub can take a moment to link the commit to its pull request.
+          for _ in 1 2 3 4 5 6; do
+            [ "$answer" = true ] && break
+            sleep 5
+            answer=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+              --jq 'any(.[]; .merged_at != null and .base.ref == "main")')
+          done
+          echo "answer=$answer" | tee -a "$GITHUB_OUTPUT"
+
+  testflight:
+    name: Send to TestFlight
+    needs: should-release
+    if: needs.should-release.outputs.answer == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 30
+    # Holds the secrets, and only accepts the main branch.
+    environment: testflight
+    defaults:
+      run:
+        working-directory: Otoscope
+    env:
+      ARCHIVE: ${{ github.workspace }}/Otoscope.xcarchive
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Generate the project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      # Build numbers must increase, and another workflow already sent builds up to number 3.
+      # Left unsigned: automatic signing would create a new development certificate on every run.
+      - name: Archive
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project Otoscope.xcodeproj \
+            -scheme Otoscope \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$ARCHIVE" \
+            APP_BUNDLE_IDENTIFIER="${{ vars.APP_BUNDLE_IDENTIFIER }}" \
+            CURRENT_PROJECT_VERSION="$((GITHUB_RUN_NUMBER + 3)).$GITHUB_RUN_ATTEMPT" \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcbeautify --renderer github-actions
+
+      # The export reads the entitlements from the signature of the archive, so it needs a temporary one.
+      - name: Embed the entitlements
+        run: codesign --force --sign - --entitlements Config/Otoscope.entitlements "$ARCHIVE/Products/Applications/Otoscope.app"
+
+      # Apple keeps the distribution certificate and signs remotely: no certificate is stored here.
+      - name: Sign and upload
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          if [ -z "$TEAM_ID" ] || [ -z "$KEY" ] || [ -z "$KEY_ID" ] || [ -z "$ISSUER_ID" ]; then
+            echo "::error::The testflight environment misses secrets. See RELEASING.md."
+            exit 1
+          fi
+          key_path="$RUNNER_TEMP/AuthKey.p8"
+          trap 'rm -f "$key_path"' EXIT
+          (umask 077 && printf '%s\n' "$KEY" > "$key_path")
+          plutil -insert teamID -string "$TEAM_ID" Config/ExportOptions.plist
+          xcodebuild -exportArchive \
+            -archivePath "$ARCHIVE" \
+            -exportOptionsPlist Config/ExportOptions.plist \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$key_path" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER_ID"

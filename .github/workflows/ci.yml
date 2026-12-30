@@ -1,24 +1,24 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
-  # Sends main to TestFlight on demand.
-  workflow_dispatch:
 
 permissions:
   contents: read
 
-# A new push makes the previous run of a pull request useless. Runs of main finish, to not interrupt an upload.
+# A new push makes the previous run of the pull request useless.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
+
+env:
+  # The latest stable version on the runner, which defaults to an older one.
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
 
 jobs:
   test:
     name: Build and test
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     defaults:
       run:
@@ -38,7 +38,7 @@ jobs:
           xcodebuild test \
             -project Otoscope.xcodeproj \
             -scheme Otoscope \
-            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
             -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" \
             | xcbeautify --renderer github-actions
 
@@ -49,94 +49,3 @@ jobs:
           name: Tests.xcresult
           path: ${{ runner.temp }}/Tests.xcresult
           if-no-files-found: ignore
-
-  should-release:
-    name: Look for a merged pull request
-    needs: test
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      pull-requests: read
-      contents: read
-    outputs:
-      answer: ${{ steps.check.outputs.answer }}
-    steps:
-      # Commits pushed directly to main are tested, but not released.
-      - id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            answer=true
-          else
-            answer=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
-              --jq 'any(.[]; .merged_at != null and .base.ref == "main")')
-          fi
-          echo "answer=$answer" | tee -a "$GITHUB_OUTPUT"
-
-  testflight:
-    name: Send to TestFlight
-    needs: should-release
-    if: needs.should-release.outputs.answer == 'true'
-    runs-on: macos-26
-    timeout-minutes: 30
-    # Holds the secrets, and only accepts the main branch.
-    environment: testflight
-    defaults:
-      run:
-        working-directory: Otoscope
-    env:
-      ARCHIVE: ${{ github.workspace }}/Otoscope.xcarchive
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - name: Generate the project
-        run: |
-          brew install xcodegen
-          xcodegen generate
-
-      # Left unsigned: automatic signing would create a new development certificate on every run.
-      - name: Archive
-        run: |
-          set -o pipefail
-          xcodebuild archive \
-            -project Otoscope.xcodeproj \
-            -scheme Otoscope \
-            -destination 'generic/platform=iOS' \
-            -archivePath "$ARCHIVE" \
-            APP_BUNDLE_IDENTIFIER="${{ vars.APP_BUNDLE_IDENTIFIER }}" \
-            CURRENT_PROJECT_VERSION="${{ github.run_number }}.${{ github.run_attempt }}" \
-            CODE_SIGNING_ALLOWED=NO \
-            | xcbeautify --renderer github-actions
-
-      # The export reads the entitlements from the signature of the archive, so it needs a temporary one.
-      - name: Embed the entitlements
-        run: codesign --force --sign - --entitlements Config/Otoscope.entitlements "$ARCHIVE/Products/Applications/Otoscope.app"
-
-      # Apple keeps the distribution certificate and signs remotely: no certificate is stored here.
-      - name: Sign and upload
-        env:
-          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
-          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-        run: |
-          if [ -z "$TEAM_ID" ] || [ -z "$KEY" ] || [ -z "$KEY_ID" ] || [ -z "$ISSUER_ID" ]; then
-            echo "::error::The testflight environment misses secrets. See RELEASING.md."
-            exit 1
-          fi
-          key_path="$RUNNER_TEMP/AuthKey.p8"
-          trap 'rm -f "$key_path"' EXIT
-          (umask 077 && printf '%s\n' "$KEY" > "$key_path")
-          plutil -insert teamID -string "$TEAM_ID" Config/ExportOptions.plist
-          xcodebuild -exportArchive \
-            -archivePath "$ARCHIVE" \
-            -exportOptionsPlist Config/ExportOptions.plist \
-            -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$key_path" \
-            -authenticationKeyID "$KEY_ID" \
-            -authenticationKeyIssuerID "$ISSUER_ID"
