@@ -22,7 +22,6 @@
       }
     },
     "Connect to %@…" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -33,7 +32,6 @@
       }
     },
     "Connecting…" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -54,7 +52,6 @@
       }
     },
     "Could not save" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -65,7 +62,6 @@
       }
     },
     "Delete" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -76,7 +72,6 @@
       }
     },
     "Done" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -87,7 +82,6 @@
       }
     },
     "Gallery" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -98,7 +92,6 @@
       }
     },
     "Joining the %@… Wi-Fi network" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -108,19 +101,7 @@
         }
       }
     },
-    "Live picture" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Image en direct"
-          }
-        }
-      }
-    },
     "Live · %lld fps" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -130,8 +111,17 @@
         }
       }
     },
+    "Live picture" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image en direct"
+          }
+        }
+      }
+    },
     "Mirror" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -142,7 +132,6 @@
       }
     },
     "No %@… network found (error %lld).\nTurn on the otoscope and try again." : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -153,7 +142,6 @@
       }
     },
     "No captures" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -164,7 +152,6 @@
       }
     },
     "Otoscope battery: %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -175,7 +162,6 @@
       }
     },
     "Photo" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -186,7 +172,6 @@
       }
     },
     "Photo saved" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -207,7 +192,6 @@
       }
     },
     "REC" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -218,7 +202,6 @@
       }
     },
     "Record a video" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -239,7 +222,6 @@
       }
     },
     "Rotate" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -260,7 +242,6 @@
       }
     },
     "Saved in the gallery (no access to Photos)" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -281,7 +262,6 @@
       }
     },
     "Signal lost" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -292,7 +272,6 @@
       }
     },
     "Signal lost, reconnecting…\nCheck that the otoscope is on." : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -303,7 +282,6 @@
       }
     },
     "Stop recording" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -314,7 +292,6 @@
       }
     },
     "Take a photo" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -335,7 +312,6 @@
       }
     },
     "Turn on the otoscope:\nthe app joins its Wi-Fi by itself." : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -346,7 +322,6 @@
       }
     },
     "Video" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -357,7 +332,6 @@
       }
     },
     "Video saved" : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -378,7 +352,6 @@
       }
     },
     "Wi-Fi connection declined.\nThe app needs it to reach the otoscope." : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {

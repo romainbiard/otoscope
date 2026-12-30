@@ -10,6 +10,8 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     GENERATE_INFOPLIST_FILE: YES
+    # Lets Xcode find which translations of the string catalog are in use.
+    SWIFT_EMIT_LOC_STRINGS: YES
 targets:
   Otoscope:
     type: application
